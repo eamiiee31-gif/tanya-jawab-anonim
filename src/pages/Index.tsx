@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { MadeWithDyad } from "@/components/made-with-dyad";
+import { FooterCredit } from "@/components/footer-credit";
 import { showError, showSuccess } from "@/utils/toast";
 
 const Index = () => {
@@ -129,7 +129,7 @@ const Index = () => {
         </CardFooter>
       </Card>
       <div className="absolute bottom-0 w-full">
-        <MadeWithDyad />
+        <FooterCredit />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { showError, showSuccess } from "@/utils/toast";
-import { MadeWithDyad } from "@/components/made-with-dyad";
+import { FooterCredit } from "@/components/footer-credit";
 import { Sparkles } from "lucide-react";
 
 interface Question {
@@ -177,7 +177,7 @@ const GuruDashboard = () => {
         </main>
       </div>
       <div className="absolute bottom-0 w-full">
-        <MadeWithDyad />
+        <FooterCredit />
       </div>
     </div>
   );

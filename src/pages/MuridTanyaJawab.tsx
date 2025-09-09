@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { QuestionForm } from "@/components/QuestionForm";
 import { AnsweredQuestionsList } from "@/components/AnsweredQuestionsList";
-import { MadeWithDyad } from "@/components/made-with-dyad";
+import { FooterCredit } from "@/components/footer-credit";
 
 const MuridTanyaJawab = () => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ const MuridTanyaJawab = () => {
         </main>
       </div>
       <div className="absolute bottom-0 w-full">
-        <MadeWithDyad />
+        <FooterCredit />
       </div>
     </div>
   );
