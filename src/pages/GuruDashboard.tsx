@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { showError, showSuccess } from "@/utils/toast";
 import { MadeWithDyad } from "@/components/made-with-dyad";
+import { Sparkles } from "lucide-react";
 
 interface Question {
   id: string;
@@ -20,6 +21,7 @@ const GuruDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [answerTexts, setAnswerTexts] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState<string | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchUnansweredQuestions = async () => {
@@ -52,6 +54,17 @@ const GuruDashboard = () => {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/");
+  };
+
+  const handleAiAssist = async (questionId: string, questionText: string) => {
+    setIsAiLoading(questionId);
+    // Simulasi panggilan ke API AI
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    const aiResponse = `Tentu, saya akan bantu. Berdasarkan pertanyaan "${questionText}", berikut adalah draf jawaban yang bisa Anda gunakan atau modifikasi:\n\n[Di sini Anda bisa menulis jawaban yang terstruktur dan informatif. Jelaskan konsepnya dengan jelas, berikan contoh jika perlu, dan akhiri dengan kalimat yang mendorong murid untuk bertanya lagi jika masih ada yang kurang jelas.]\n\nSemoga ini membantu!`;
+    
+    setAnswerTexts(prev => ({ ...prev, [questionId]: aiResponse }));
+    setIsAiLoading(null);
   };
 
   const handleAnswerSubmit = async (e: React.FormEvent, questionId: string) => {
@@ -132,14 +145,25 @@ const GuruDashboard = () => {
                       <AccordionContent>
                         <form onSubmit={(e) => handleAnswerSubmit(e, q.id)} className="space-y-4">
                           <Textarea
-                            placeholder="Tulis jawaban Anda di sini..."
-                            rows={4}
+                            placeholder="Tulis jawaban Anda di sini atau gunakan bantuan AI..."
+                            rows={6}
                             value={answerTexts[q.id] || ""}
                             onChange={(e) => setAnswerTexts({ ...answerTexts, [q.id]: e.target.value })}
                           />
-                          <Button type="submit" disabled={isSubmitting === q.id}>
-                            {isSubmitting === q.id ? "Mengirim..." : "Kirim Jawaban"}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button type="submit" disabled={isSubmitting === q.id || isAiLoading === q.id}>
+                              {isSubmitting === q.id ? "Mengirim..." : "Kirim Jawaban"}
+                            </Button>
+                            <Button 
+                              type="button" 
+                              variant="outline" 
+                              onClick={() => handleAiAssist(q.id, q.question_text)}
+                              disabled={isAiLoading === q.id || isSubmitting === q.id}
+                            >
+                              <Sparkles className="mr-2 h-4 w-4" />
+                              {isAiLoading === q.id ? "AI Bekerja..." : "Bantuan AI"}
+                            </Button>
+                          </div>
                         </form>
                       </AccordionContent>
                     </AccordionItem>
