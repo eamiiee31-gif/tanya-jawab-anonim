@@ -24,10 +24,19 @@ const GuruDashboard = () => {
   useEffect(() => {
     const fetchUnansweredQuestions = async () => {
       setIsLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setIsLoading(false);
+        navigate("/");
+        return;
+      }
+
+      // Mengambil pertanyaan yang belum dijawab DAN ditujukan untuk guru ini ATAU pertanyaan umum
       const { data, error } = await supabase
         .from('questions')
         .select('id, question_text')
         .eq('status', 'unanswered')
+        .or(`teacher_id.eq.${user.id},teacher_id.is.null`)
         .order('created_at', { ascending: true });
 
       if (error) {
@@ -39,7 +48,7 @@ const GuruDashboard = () => {
     };
 
     fetchUnansweredQuestions();
-  }, []);
+  }, [navigate]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -62,36 +71,30 @@ const GuruDashboard = () => {
       return;
     }
 
-    // Transaksi untuk memastikan kedua operasi berhasil atau gagal bersamaan
-    const { error } = await supabase.rpc('submit_answer_and_update_question', {
-      q_id: questionId,
-      a_text: answerText,
-      t_id: user.id
+    // Memasukkan jawaban
+    const { error: answerError } = await supabase.from('answers').insert({
+        question_id: questionId,
+        answer_text: answerText,
+        teacher_id: user.id,
     });
 
-    if (error) {
-        // Jika RPC belum dibuat, coba cara manual
-        const { error: answerError } = await supabase.from('answers').insert({
-            question_id: questionId,
-            answer_text: answerText,
-            teacher_id: user.id,
-        });
+    if (answerError) {
+        showError("Gagal mengirim jawaban: " + answerError.message);
+        setIsSubmitting(null);
+        return;
+    }
 
-        if (answerError) {
-            showError("Gagal mengirim jawaban: " + answerError.message);
-            setIsSubmitting(null);
-            return;
-        }
-
-        const { error: questionUpdateError } = await supabase
-            .from('questions')
-            .update({ status: 'answered' })
-            .eq('id', questionId);
-        
-        if (questionUpdateError) {
-            showError("Gagal memperbarui status pertanyaan: " + questionUpdateError.message);
-            // Di sini mungkin perlu logika untuk menghapus jawaban yang sudah terkirim
-        }
+    // Memperbarui status pertanyaan
+    const { error: questionUpdateError } = await supabase
+        .from('questions')
+        .update({ status: 'answered' })
+        .eq('id', questionId);
+    
+    if (questionUpdateError) {
+        showError("Gagal memperbarui status pertanyaan: " + questionUpdateError.message);
+        // Di sini mungkin perlu logika untuk menghapus jawaban yang sudah terkirim jika status gagal diupdate
+        setIsSubmitting(null);
+        return;
     }
 
     showSuccess("Jawaban berhasil dikirim!");
@@ -115,7 +118,7 @@ const GuruDashboard = () => {
         <main>
           <Card>
             <CardHeader>
-              <CardTitle>Pertanyaan Belum Dijawab</CardTitle>
+              <CardTitle>Pertanyaan Untuk Anda</CardTitle>
               <CardDescription>Berikut adalah daftar pertanyaan dari murid yang menunggu jawaban Anda.</CardDescription>
             </CardHeader>
             <CardContent>
