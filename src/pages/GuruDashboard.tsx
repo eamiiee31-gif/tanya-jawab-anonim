@@ -12,7 +12,6 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 interface Question {
   id: string;
   question_text: string;
-  image_url?: string | null;
 }
 
 const GuruDashboard = () => {
@@ -34,7 +33,7 @@ const GuruDashboard = () => {
 
       const { data, error } = await supabase
         .from('questions')
-        .select('id, question_text, image_url')
+        .select('id, question_text')
         .eq('status', 'unanswered')
         .or(`teacher_id.eq.${user.id},teacher_id.is.null`)
         .order('created_at', { ascending: true });
@@ -131,11 +130,6 @@ const GuruDashboard = () => {
                     <AccordionItem value={q.id} key={q.id}>
                       <AccordionTrigger>{q.question_text}</AccordionTrigger>
                       <AccordionContent>
-                        {q.image_url && (
-                          <div className="mb-4">
-                            <img src={q.image_url} alt="Gambar pertanyaan" className="rounded-md max-w-sm" />
-                          </div>
-                        )}
                         <form onSubmit={(e) => handleAnswerSubmit(e, q.id)} className="space-y-4">
                           <Textarea
                             placeholder="Tulis jawaban Anda di sini..."

@@ -3,8 +3,6 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -20,7 +18,6 @@ interface Subject {
 
 export const QuestionForm = () => {
   const [questionText, setQuestionText] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedTeacher, setSelectedTeacher] = useState<string | undefined>();
   const [selectedSubject, setSelectedSubject] = useState<string | undefined>();
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -39,12 +36,6 @@ export const QuestionForm = () => {
     };
     fetchData();
   }, []);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,26 +57,6 @@ export const QuestionForm = () => {
       return;
     }
 
-    let imageUrl: string | null = null;
-    if (selectedFile) {
-      const filePath = `${user.id}/${Date.now()}_${selectedFile.name}`;
-      const { error: uploadError } = await supabase.storage
-        .from('question_images')
-        .upload(filePath, selectedFile);
-
-      if (uploadError) {
-        showError("Gagal mengunggah gambar: " + uploadError.message);
-        setIsLoading(false);
-        return;
-      }
-
-      const { data: urlData } = supabase.storage
-        .from('question_images')
-        .getPublicUrl(filePath);
-      
-      imageUrl = urlData.publicUrl;
-    }
-
     const { error } = await supabase.from('questions').insert({
       question_text: questionText,
       student_id: user.id,
@@ -93,7 +64,6 @@ export const QuestionForm = () => {
       subject_id: selectedSubject,
       is_anonymous: true,
       status: 'unanswered',
-      image_url: imageUrl,
     });
 
     setIsLoading(false);
@@ -103,12 +73,8 @@ export const QuestionForm = () => {
     } else {
       showSuccess("Pertanyaan berhasil dikirim!");
       setQuestionText("");
-      setSelectedFile(null);
       setSelectedTeacher(undefined);
       setSelectedSubject(undefined);
-      // Reset file input
-      const fileInput = document.getElementById('picture') as HTMLInputElement;
-      if (fileInput) fileInput.value = "";
     }
   };
 
@@ -116,7 +82,7 @@ export const QuestionForm = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Ajukan Pertanyaan</CardTitle>
-        <CardDescription>Kirim pertanyaan Anda secara anonim, dengan atau tanpa gambar pendukung.</CardDescription>
+        <CardDescription>Kirim pertanyaan Anda secara anonim.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -126,10 +92,6 @@ export const QuestionForm = () => {
             onChange={(e) => setQuestionText(e.target.value)}
             rows={5}
           />
-          <div className="space-y-2">
-            <Label htmlFor="picture">Unggah Gambar (Opsional)</Label>
-            <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} />
-          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select onValueChange={setSelectedTeacher} value={selectedTeacher}>
               <SelectTrigger>

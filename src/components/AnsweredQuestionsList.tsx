@@ -11,7 +11,6 @@ interface Answer {
 interface Question {
   id: string;
   question_text: string;
-  image_url?: string | null;
   answers: Answer[];
 }
 
@@ -32,7 +31,6 @@ export const AnsweredQuestionsList = () => {
         .select(`
           id,
           question_text,
-          image_url,
           answers ( answer_text )
         `)
         .eq('student_id', user.id)
@@ -68,11 +66,6 @@ export const AnsweredQuestionsList = () => {
               <AccordionItem value={q.id} key={q.id}>
                 <AccordionTrigger>{q.question_text}</AccordionTrigger>
                 <AccordionContent>
-                  {q.image_url && (
-                    <div className="mb-4">
-                      <img src={q.image_url} alt="Gambar pertanyaan" className="rounded-md max-w-sm" />
-                    </div>
-                  )}
                   <p className="font-semibold mb-2">Jawaban:</p>
                   {q.answers.length > 0 ? q.answers[0].answer_text : "Jawaban belum tersedia."}
                 </AccordionContent>
