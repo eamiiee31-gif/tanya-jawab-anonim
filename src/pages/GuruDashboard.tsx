@@ -12,6 +12,7 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 interface Question {
   id: string;
   question_text: string;
+  image_url?: string | null;
 }
 
 const GuruDashboard = () => {
@@ -31,10 +32,9 @@ const GuruDashboard = () => {
         return;
       }
 
-      // Mengambil pertanyaan yang belum dijawab DAN ditujukan untuk guru ini ATAU pertanyaan umum
       const { data, error } = await supabase
         .from('questions')
-        .select('id, question_text')
+        .select('id, question_text, image_url')
         .eq('status', 'unanswered')
         .or(`teacher_id.eq.${user.id},teacher_id.is.null`)
         .order('created_at', { ascending: true });
@@ -71,7 +71,6 @@ const GuruDashboard = () => {
       return;
     }
 
-    // Memasukkan jawaban
     const { error: answerError } = await supabase.from('answers').insert({
         question_id: questionId,
         answer_text: answerText,
@@ -84,7 +83,6 @@ const GuruDashboard = () => {
         return;
     }
 
-    // Memperbarui status pertanyaan
     const { error: questionUpdateError } = await supabase
         .from('questions')
         .update({ status: 'answered' })
@@ -92,7 +90,6 @@ const GuruDashboard = () => {
     
     if (questionUpdateError) {
         showError("Gagal memperbarui status pertanyaan: " + questionUpdateError.message);
-        // Di sini mungkin perlu logika untuk menghapus jawaban yang sudah terkirim jika status gagal diupdate
         setIsSubmitting(null);
         return;
     }
@@ -134,6 +131,11 @@ const GuruDashboard = () => {
                     <AccordionItem value={q.id} key={q.id}>
                       <AccordionTrigger>{q.question_text}</AccordionTrigger>
                       <AccordionContent>
+                        {q.image_url && (
+                          <div className="mb-4">
+                            <img src={q.image_url} alt="Gambar pertanyaan" className="rounded-md max-w-sm" />
+                          </div>
+                        )}
                         <form onSubmit={(e) => handleAnswerSubmit(e, q.id)} className="space-y-4">
                           <Textarea
                             placeholder="Tulis jawaban Anda di sini..."
